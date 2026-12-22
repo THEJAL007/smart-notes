@@ -63,8 +63,15 @@ export default function App() {
           <h2>{n.title}</h2>
           <p>{n.content}</p>
           {n.summary && <p><strong>Summary:</strong> {n.summary}</p>}
-          <button onClick={() => summarise(n._id)}>Summarise</button>
+                    
+          <button
+            disabled={status === 'Summarising...'}
+            onClick={() => summarise(n._id)}
+          >
+            {status === 'Summarising...' ? 'Please wait...' : 'Summarise'}
+          </button>
         </article>
+       
       ))}
     </main>
   );
