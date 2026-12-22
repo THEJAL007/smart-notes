@@ -51,6 +51,16 @@ app.post('/api/notes/:id/summarise', async (req, res) => {
   }
 });
 
+app.delete('/api/notes/:id', async (req, res) => {
+  try {
+    const note = await Note.findByIdAndDelete(req.params.id);
+    if (!note) return res.status(404).json({ error: 'Note not found' });
+    res.json(note);
+  } catch (err) {
+    res.status(500).json({ error: 'Could not delete the note' });
+  }
+});
+
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('MongoDB connected');

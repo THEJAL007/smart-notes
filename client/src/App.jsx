@@ -48,6 +48,15 @@ export default function App() {
       setStatus(err.message);
     }
   }
+    async function deleteNote(id) {
+    if (!window.confirm('Delete this note?')) return;
+    try {
+      await request(`${API}/${id}`, { method: 'DELETE' });
+      setNotes((old) => old.filter((n) => n._id !== id));
+    } catch (err) {
+      setStatus(err.message);
+    }
+  }
 
   return (
     <main>
@@ -70,6 +79,7 @@ export default function App() {
           >
             {status === 'Summarising...' ? 'Please wait...' : 'Summarise'}
           </button>
+          <button onClick={() => deleteNote(n._id)}>Delete</button>
         </article>
        
       ))}
