@@ -5,7 +5,8 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-
+const { GoogleGenAI } = require('@google/genai');
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const app = express();
 app.use(cors());           // lets the React app call this server
 app.use(express.json());   // reads JSON sent in requests
@@ -28,6 +29,25 @@ app.get('/api/notes', async (req, res) => {
     res.json(notes);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/notes/:id/summarise', async (req, res) => {
+  try {
+    const note = await Note.findById(req.params.id);
+    if (!note) return res.status(404).json({ error: 'Note not found' });
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: `Summarise this note in one or two sentences:\n\n${note.content}`,
+    });
+
+    note.summary = response.text;
+    await note.save();
+    res.json(note);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Could not summarise the note' });
   }
 });
 
